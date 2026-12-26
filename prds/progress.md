@@ -1956,3 +1956,15 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - Tool list for approval: write make, tar, patch, perl, autoconf, automake, libtool, pkgconf, flex, gperf, ninja, meson; move bison, tcl, expect, dejagnu (22.4); m4 exists. Leave out gettext. Fedora capsules: cmake (on fc45-devel), systemd-devel (new on fc45-devel, needs a label write).
 - PATTERN: warren: a trial build in an overlay root with only the declared requirements finds what a spec file does not say; dnf runs that share a cache need a lock
 - PATTERN: testing: a parametrized test that takes its cases from the code under test does not notice a removed case
+
+## 2026-12-26 — 22.1 Survey of the 61 source packages: version, URL, licence, build tools and libraries, patches; script orders them and fails on a cycle; user approves the tool list (US-008) — DONE
+
+- User approved the tool list: recipes for make, tar, patch, perl, autoconf, automake, libtool, pkgconf, flex, gperf, ninja, meson; bison, tcl, expect, dejagnu move in 22.4; m4 exists; no gettext; cmake, Python and systemd-devel stay Fedora capsules (adding systemd-devel to fc45-devel still needs approval at the time). Survey, build_order.py and 24 tests in warren; 60 trial builds pass with only the declared requirements; Warren suite 1827 passed, 106 skipped.
+
+### 21.3 backup scripts: work done, waiting for the real bucket (2026-12-26)
+
+- User decisions: private Hetzner S3 bucket for the backup; a second, public bucket behind a CDN for images and source archives later (phase 24). Requested from the Infra session, which proposes an own project, Helsinki, versioning with old versions deleted after 90 days. The user creates project and keys and seeds secret/warrenlinux/backup (repository, restic_password, access_key_id, secret_access_key), readable by the agent warrenlinux.
+- warren: repo-vm.sh backup-init, backup, backup-age, restore, inventory (lib/repo-backup-guest.sh, 42 tests, 18 breaks caught). Rehearsal against a throwaway S3 server: backup 16 s, again 6 s, restore into a new VM 65 s; 84 tables and 14487 files identical; 10 packages installed from the restored server and verified (only /etc/ld.so.conf differs, also with the original server). Warren suite 1869 passed, 107 skipped.
+- Left for DONE: backup-init and backup to the real bucket, and one restore from it.
+- For 24.2, from Infra: the server is now planned on a separate worker (2 vCPU, 4 GB, 20 GB volume, about EUR 7.15 a month, unconfirmed), an open pull request, not approved. Needed from us: x86_64 test, PostgreSQL 17 with sslmode=require, memory peak at 512 MB, upload through a separate port, restore rehearsal.
+- PATTERN: testing: a break that crashes a fake tool in a fixture shows as ERROR, not FAILED; count both, and check that the break is what the test noticed
