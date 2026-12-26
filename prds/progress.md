@@ -1942,3 +1942,10 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 ### Repositories moved to the warrenlinux organisation (2026-12-26)
 
 - User approved. conary, conary-policy, rmake and warren were transferred on GitHub from lhaig to warrenlinux (old URLs redirect) and moved on the laptop from /Users/stokvis/dev/lhaig to /Users/stokvis/dev/warrenlinux. Remotes and README links updated; the Quartermaster agent of the four checkouts is warrenlinux. The container and the repository VM work from the new path. Older entries name the old path.
+
+## 2026-12-26 — 21.2 repo-vm.sh serves repo.warrenlinux.org as a second repository next to localhost, own database and contents, certificate covers the name; localhost unchanged (US-002) — DONE
+
+- warren ba55517: repo-vm.sh up gives the VM one repository per host of repository.conf, each with its own database, contents and tmp directory and admin user. Live: up took 6 s, a second up changed nothing; localhost has the same 1778 versions and 14487 files before and after; repo.warrenlinux.org is empty; the certificate covers the name under the same CA; the first call of a commit is refused without a login and with a wrong password on both. 4 breaks caught. Warren suite 1803 passed, 106 skipped.
+- PATTERN: repository - https://localhost:8443/ always reaches the localhost repository, because a host in the URL that is a repository name wins over the name the client asks for; use 127.0.0.1 or host.docker.internal
+
+- For 24.2: a browser request to the repository (GET /conary/ with a known name) returns 500, on both names, because the old web pages need the kid template engine and were not ported (user decision). Conary clients are not affected. The public server needs a plain answer there.
