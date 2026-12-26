@@ -1949,3 +1949,10 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - PATTERN: repository - https://localhost:8443/ always reaches the localhost repository, because a host in the URL that is a repository name wins over the name the client asks for; use 127.0.0.1 or host.docker.internal
 
 - For 24.2: a browser request to the repository (GET /conary/ with a known name) returns 500, on both names, because the old web pages need the kid template engine and were not ported (user decision). Conary clients are not affected. The public server needs a plain answer there.
+
+### 22.1 survey: work done, waiting for the user's approval of the tool list (2026-12-26)
+
+- warren: core-packages.toml (61 core packages, 17 build tools), build_order.py with 24 tests, build notes. Every compiled package was built in a root with only its declared requirements (Fedora's builds, no test suites run). 7 breaks caught, one after a test fix. Warren suite 1827 passed, 106 skipped.
+- Tool list for approval: write make, tar, patch, perl, autoconf, automake, libtool, pkgconf, flex, gperf, ninja, meson; move bison, tcl, expect, dejagnu (22.4); m4 exists. Leave out gettext. Fedora capsules: cmake (on fc45-devel), systemd-devel (new on fc45-devel, needs a label write).
+- PATTERN: warren: a trial build in an overlay root with only the declared requirements finds what a spec file does not say; dnf runs that share a cache need a lock
+- PATTERN: testing: a parametrized test that takes its cases from the code under test does not notice a removed case

@@ -189,7 +189,7 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
-| 22.1 | Survey of the 61 source packages: version, URL, licence, build tools and libraries, patches; script orders them and fails on a cycle; user approves the tool list (US-008) | [prd-warren-core-from-source.md](active/prd-warren-core-from-source.md) | TODO |  |
+| 22.1 | Survey of the 61 source packages: version, URL, licence, build tools and libraries, patches; script orders them and fails on a cycle; user approves the tool list (US-008) | [prd-warren-core-from-source.md](active/prd-warren-core-from-source.md) | ACTIVE | Started 2026-12-26 |
 | 22.2 | make, tar, patch, perl, gettext, autoconf, automake, libtool, pkgconf, flex, gperf and others from the survey on :1-devel, built by the stage-2 toolchain (US-009) | [prd-warren-core-from-source.md](active/prd-warren-core-from-source.md) | TODO | needs: 21.5, 22.1; may be split after the survey |
 | 22.3 | ninja and meson on :1-devel; check of the Fedora capsules in every chroot against an allowed list that only gets shorter (US-009) | [prd-warren-core-from-source.md](active/prd-warren-core-from-source.md) | TODO | needs: 22.2 |
 | 22.4 | bison, tcl, expect and dejagnu rebuilt on :1-devel (US-016) | [prd-warren-core-from-source.md](active/prd-warren-core-from-source.md) | TODO | needs: 21.5 |
