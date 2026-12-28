@@ -90,8 +90,11 @@ with this checkout bind-mounted at `/src` (also the working directory).
 
 ## rMake chroot builds (`devenv/run-rmake`)
 
-`devenv/run-rmake` is a symlink to `run`. It adds `--cap-add SYS_ADMIN` and nothing
-else (never `--privileged`); plain `devenv/run` keeps its arguments, which
+`devenv/run-rmake` is a symlink to `run`. It adds `--cap-add SYS_ADMIN` and
+`--security-opt apparmor=unconfined`, and nothing else (never `--privileged`). On hosts
+with AppArmor, such as Colima's Ubuntu VM, Docker's default profile refuses `mount` even
+with the capability; hosts without AppArmor ignore the option. Docker's seccomp profile
+stays on. Plain `devenv/run` keeps its arguments, which
 `devenv/test_run.sh` checks with a stubbed `docker`. Use `devenv/run-rmake --root ...`;
 `rmake/py3tests/test_chroot_helper.py` skips with a CAP_SYS_ADMIN message without it.
 

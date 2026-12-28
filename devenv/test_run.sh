@@ -100,7 +100,7 @@ dnf_dl() { "$RUN" dnf download --help; }
 check "mkfs.vfat mcopy mkfs.ext4 sfdisk dracut present" tools
 check "dnf download --help works" dnf_dl
 
-# run-rmake: --cap-add SYS_ADMIN and nothing else. docker is stubbed, so this
+# run-rmake: --cap-add SYS_ADMIN, no AppArmor profile and nothing else. docker is stubbed, so this
 # pins plain run's arguments exactly.
 mkdir -p "$TMP/bin" "$TMP/stubsrc/distro" "$TMP/stubsrc/rmake/rmake" "$TMP/stubsrc/policy/policy"
 touch "$TMP/stubsrc/rmake/rmake/__init__.py"
@@ -123,7 +123,7 @@ stub_expected() {
     local tag extra=${2:-}
     tag="conary-devenv:$(shasum -a 256 "$ROOT/devenv/Dockerfile" | cut -c1-12)-u$(id -u)-g$(id -g)"
     printf '%s\n' --rm -i -v "$ROOT:/src" -v conary-distro-build:/build -w /src
-    if [ "${1:-}" = rmake ]; then printf '%s\n' --cap-add SYS_ADMIN; fi
+    if [ "${1:-}" = rmake ]; then printf '%s\n' --cap-add SYS_ADMIN --security-opt apparmor=unconfined; fi
     printf '%s\n' -v "$(cd "$TMP/stubsrc/policy" && pwd -P):/policy:ro" \
         -e CONARY_POLICY_PATH=/policy/policy \
         -v "$(cd "$TMP/stubsrc/distro" && pwd -P):/distro" \
@@ -138,11 +138,11 @@ plain_no_cap() {
     local out
     out=$(stub_args "$RUN" --root true)
     # --root really took the root path: no --user argument.
-    [ -n "$out" ] && ! printf '%s\n' "$out" | grep -e --cap-add -e --user >/dev/null
+    [ -n "$out" ] && ! printf '%s\n' "$out" | grep -e --cap-add -e --security-opt -e --user >/dev/null
 }
 check "run args are exactly as expected" plain_args_exact
-check "run-rmake adds only --cap-add SYS_ADMIN" rmake_args_exact
-check "run never adds --cap-add, even with --root" plain_no_cap
+check "run-rmake adds only --cap-add SYS_ADMIN and no AppArmor profile" rmake_args_exact
+check "run never adds --cap-add or --security-opt, even with --root" plain_no_cap
 # DEVENV_NETWORK / DEVENV_NAME: optional, validated, a no-op when unset or empty.
 plain_network() { [ "$(STUB_ENV=DEVENV_NETWORK=n1 stub_args "$RUN" true)" = "$(stub_expected '' '--network n1')" ]; }
 rmake_network() { [ "$(STUB_ENV=DEVENV_NETWORK=n1 stub_args "$ROOT/devenv/run-rmake" true)" = "$(stub_expected rmake '--network n1')" ]; }
