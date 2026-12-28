@@ -1968,3 +1968,7 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - Left for DONE: backup-init and backup to the real bucket, and one restore from it.
 - For 24.2, from Infra: the server is now planned on a separate worker (2 vCPU, 4 GB, 20 GB volume, about EUR 7.15 a month, unconfirmed), an open pull request, not approved. Needed from us: x86_64 test, PostgreSQL 17 with sslmode=require, memory peak at 512 MB, upload through a separate port, restore rehearsal.
 - PATTERN: testing: a break that crashes a fake tool in a fixture shows as ERROR, not FAILED; count both, and check that the break is what the test noticed
+
+## 2026-12-28 — 21.3 Backup of both repositories to a place outside the laptop, database first, encrypted; restore rehearsed in a throwaway VM (US-003) — DONE
+
+- First backup to the private Hetzner bucket (hel1) 5 min, 1.5 GB, snapshot 02a3ff268cee tagged good; restore from it into a throwaway VM 2 min; 84 tables and 14487 package files identical by checksum. The 10-package install and verify was done on 2026-12-26 on the restore from the test server, not repeated because the data is identical. Throwaway VM destroyed. Nothing starts a backup by itself and nothing deletes old snapshots. The bucket's key cannot delete old object versions; they stay 90 days.
