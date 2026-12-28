@@ -1991,3 +1991,12 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 
 - warren 8867e13: STAGE=3 and packages-stage3.txt; perl 5.44.0, make 4.4.1, patch 2.8.1, pkgconf 2.5.1, gperf 3.2.1, flex 2.6.4, autoconf 2.73, automake 1.18.1 (second source commit: aclocal directory into :data), libtool 2.5.4, tar 1.35 on repo.warrenlinux.org@warren:1-devel, built by the toolchain of :1 and :1-devel, no toolchain capsule in any build root; no unexpected test failure; rerun skips all; the ten together build a small autotools project. tar has the fixes for CVE-2025-45582, CVE-2026-5704, CVE-2026-18477. perl without crypt and with its own bzip2, tar and patch without acl/attr, until the base libraries are on :1. Warren suite 1975 passed, 107 skipped; backup snapshot aedc7daaf260.
 - PATTERN: packaging: after taking a subset of a distribution's patches run the package's own tests; a later security fix can depend on one left out without a reject
+
+## 2026-12-28 — 22.3 ninja and meson on :1-devel; check of the Fedora capsules in every chroot against an allowed list that only gets shorter (US-009) — DONE
+
+- warren fbd834b: ninja 1.13.2-1-1 (403 + 21 + 4 + 19 tests passed) and meson 1.12.1-1-1 (unit 543 passed, 139 skipped, 10 not run; project 516 passed, 121 skipped, 9 not run; each test not run is listed with what it needs, a test fails on a longer list) on repo.warrenlinux.org@warren:1-devel. STAGE=3, test and release print the Fedora capsules of every build root and stop before a commit on one that fedora-build-capsules.txt does not allow; cmake and systemd-devel are approved but not on the list until a build uses them. 16 breaks of the new rules caught. Warren suite 2012 passed, 107 skipped; backup snapshot 214d03e4fd1c.
+- PATTERN: testing: list the tests of a package that cannot run in the build root with what each needs, and fail when the list grows or a name is gone; a bare exclude hides new failures
+
+## 2026-12-28 — 22.4 bison, tcl, expect and dejagnu rebuilt on :1-devel (US-016) — DONE
+
+- warren fbd834b: tcl 9.0.4-1-1 (62387 passed, 5834 skipped, 4 expected failures), expect 5.45.4-1-1 (29 passed), dejagnu 1.6.3-1-1 (15 passed), bison 3.8.2-1-1 (551 passed, 225 skipped) on repo.warrenlinux.org@warren:1-devel, stage 1 recipes unchanged, built by the final gcc. STAGE=3 rerun skips all sixteen packages; ninja, meson, flex, bison and runtest of :1-devel build and test a small project. Backup snapshot 214d03e4fd1c.
