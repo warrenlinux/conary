@@ -1017,6 +1017,71 @@ class User(UserInfoRecipe):
         ldsoContents = open(ldsoname).read()
         assert ldsoContents == archhelp.hostArch().ldsoConf
 
+    def _addLibAndLdconfig(self):
+        """
+        lib:runtime, a shared library, is installed in a job before
+        ldconf:runtime, which holds ldconfig.
+        """
+        self.addComponent('lib:runtime', '1', fileContents=[
+            ('/lib/liba.so.1', rephelp.RegularFile(contents='a',
+                                                   tags=['shlib'])),
+            ('/etc/ld.so.conf', '/lib\n')])
+        self.addComponent('ldconf:runtime', '1', filePrimer=1,
+            requires='trove: lib:runtime', fileContents=[
+            ('/sbin/ldconfig', rephelp.RegularFile(
+                contents='#!/bin/sh\necho run >> "${0%/*}/ran"\n',
+                perms=0o755))])
+        self.addComponent('lib2:runtime', '1', filePrimer=2,
+            requires='trove: ldconf:runtime', fileContents=[
+            ('/lib/libb.so.1', rephelp.RegularFile(contents='b',
+                                                   tags=['shlib']))])
+        self.addComponent('other:runtime', '1', filePrimer=3,
+            requires='trove: lib:runtime')
+
+    def _updateInJobs(self, pkgs, threaded, errors):
+        """Update with one trove a job.  Returns how often ldconfig ran."""
+        old = self.cfg.updateThreshold, self.cfg.threaded
+        self.cfg.updateThreshold, self.cfg.threaded = 1, threaded
+        self.mimicRoot()
+        self.fakeChroot()
+        try:
+            self.logCheck2(errors, self.updatePkg, self.rootDir, pkgs,
+                           raiseError=True)
+        finally:
+            self.realRoot()
+            self.cfg.updateThreshold, self.cfg.threaded = old
+        ran = os.path.join(self.rootDir, 'sbin/ran')
+        if not os.path.exists(ran):
+            return 0
+        with open(ran) as f:
+            return len(f.readlines())
+
+    def testLdconfigInstalledAfterLibraries(self):
+        self._addLibAndLdconfig()
+        for threaded in (False, True):
+            self.resetRoot()
+            self.assertEqual(self._updateInJobs(
+                ['lib:runtime', 'ldconf:runtime'], threaded, []), 1)
+
+    def testLdconfigRunsOncePerJobWithLibraries(self):
+        self._addLibAndLdconfig()
+        # the run for lib2 makes up for the one lib had to skip
+        self.assertEqual(self._updateInJobs(
+            ['lib:runtime', 'ldconf:runtime', 'lib2:runtime'], False, []), 2)
+
+    def testLdconfigNeverInstalled(self):
+        self._addLibAndLdconfig()
+        for threaded in (False, True):
+            self.resetRoot()
+            self.assertEqual(self._updateInJobs(
+                ['lib:runtime', 'other:runtime'], threaded,
+                ['error: /sbin/ldconfig is not available']), 0)
+        self.resetRoot()
+        # one job
+        self.assertEqual(self._updateInJobs(
+            ['lib:runtime'], False,
+            ['error: /sbin/ldconfig is not available']), 0)
+
     def testLdconfigConfD(self):
         (built, d) = self.buildRecipe(recipes.libhelloRecipeLdConfD, "Libhello")
         version = built[0][1]

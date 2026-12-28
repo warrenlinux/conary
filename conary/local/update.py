@@ -688,7 +688,8 @@ class FilesystemJob:
             f.close()
             self.callback.warning(msg)
 
-    def runPostTagScripts(self, tagSet = {}, tagScript = None):
+    def runPostTagScripts(self, tagSet = {}, tagScript = None,
+                          deferredLdconfig = None):
         # this is run after the changes are in the database (but before
         # they are committed
         tagCommands = TagCommand(callback = self.callback)
@@ -711,8 +712,13 @@ class FilesystemJob:
 
         if 'shlib' in self.tagUpdates:
             shlibAction(self.root, self.tagUpdates['shlib'],
-                        tagScript = tagScript, logger=self.callback)
+                        tagScript = tagScript, logger=self.callback,
+                        deferred = deferredLdconfig)
             del self.tagUpdates['shlib']
+        elif deferredLdconfig and _hasLdconfig(self.root):
+            # an earlier job installed libraries before there was an ldconfig
+            shlibAction(self.root, [], logger=self.callback,
+                        deferred = deferredLdconfig)
         elif runLdconfig:
             # override to force ldconfig to run on shlib removal
             shlibAction(self.root, [], logger=self.callback)
@@ -2353,8 +2359,26 @@ def buildLocalChanges(repos, pkgList, root = ".", withFileContents=True,
 
     return (changeSet, returnList)
 
-def shlibAction(root, shlibList, tagScript = None, logger=log):
-    p = "/sbin/ldconfig"
+LDCONFIG = "/sbin/ldconfig"
+
+
+def _hasLdconfig(root):
+    return os.access(util.joinPaths(root, LDCONFIG), os.X_OK)
+
+
+def _mayRunLdconfig():
+    return os.getuid() == 0
+
+
+def shlibAction(root, shlibList, tagScript = None, logger=log, deferred=None):
+    """
+    Add the directories of shlibList to ld.so.conf and run ldconfig.
+
+    deferred is a list shared by the jobs of one update.  A job which finds no
+    ldconfig in the root adds an entry instead of logging an error, because a
+    later job may install it; the run which makes up for it empties the list.
+    """
+    p = LDCONFIG
 
     # write any needed entries in ld.so.conf before running ldconfig
     sysetc = util.joinPaths(root, '/etc')
@@ -2414,11 +2438,17 @@ def shlibAction(root, shlibList, tagScript = None, logger=log):
     if tagScript is not None:
         f = open(tagScript, "a")
         f.write("/sbin/ldconfig\n")
-    elif os.getuid():
+    elif not _mayRunLdconfig():
         logger.warning("ldconfig skipped (insufficient permissions)")
-    elif not os.access(util.joinPaths(root, p), os.X_OK):
-        logger.error("/sbin/ldconfig is not available")
+    elif not _hasLdconfig(root):
+        if deferred is None:
+            logger.error("/sbin/ldconfig is not available")
+        else:
+            log.debug("no ldconfig yet; it runs when a later job installs it")
+            deferred.append(True)
     else:
+        if deferred is not None:
+            del deferred[:]
         log.debug("running ldconfig")
         pid = os.fork()
         if not pid:

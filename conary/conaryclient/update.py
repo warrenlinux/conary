@@ -37,6 +37,7 @@ from conary.lib import compat, log, sha1helper, util, api
 from conary.lib import cfgtypes
 from conary.local import capsules
 from conary.local import database
+from conary.local.update import shlibAction
 from conary.repository import changeset, trovesource, searchsource
 from conary.repository.errors import TroveMissing, OpenError
 from conary import trove, versions
@@ -3705,6 +3706,9 @@ conary erase '%s=%s[%s]'
             self.updateCallback.updateDone()
             return
 
+        # libraries can be installed by an earlier job than ldconfig
+        deferredLdconfig = kwargs['deferredLdconfig'] = []
+
         # build a set of everything which is being removed
         removeHints = dict()
         for job in allJobs:
@@ -3746,6 +3750,7 @@ conary erase '%s=%s[%s]'
                     _applyCs(job, newCs, i, len(allJobs))
             if self.getRepos():
                 self.getRepos()._clearHostCache()
+            self._finishLdconfig(deferredLdconfig)
             return
 
         import queue
@@ -3816,6 +3821,13 @@ conary erase '%s=%s[%s]'
                 # related to threading, the easiest thing is to add
                 # 'threaded False' to your conary config.
                 pass
+
+        self._finishLdconfig(deferredLdconfig)
+
+    def _finishLdconfig(self, deferred):
+        if deferred:
+            # no job installed ldconfig: this logs the error
+            shlibAction(self.cfg.root, [], logger=self.updateCallback)
 
     @api.publicApi
     def syncCapsuleDatabase(self, callback=None, makePins=True):

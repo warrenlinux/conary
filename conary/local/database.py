@@ -2097,7 +2097,8 @@ class Database(SqlDbRepository):
                         callback = None,
                         removeHints = {}, autoPinList = RegularExpressionList(),
                         deferredScripts = None, commitFlags = None,
-                        repair = False, capsuleChangeSet = None):
+                        repair = False, capsuleChangeSet = None,
+                        deferredLdconfig = None):
         assert(not cs.isAbsolute())
 
         if callback is None:
@@ -2269,7 +2270,8 @@ class Database(SqlDbRepository):
         #del opJournal
 
         if commitFlags.shouldRunScripts(tagScript):
-            fsJob.runPostTagScripts(tagSet, tagScript)
+            fsJob.runPostTagScripts(tagSet, tagScript,
+                                    deferredLdconfig = deferredLdconfig)
 
         if rollbackPhase is None and updateDatabase and invalidateRollbacks:
             self.rollbackStack.invalidate()
