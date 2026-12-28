@@ -2654,10 +2654,16 @@ class Provides(_dependency):
     A C{I{provision}} may be C{'file'} to mark a file as providing its
     filename, or a dependency type.  You can create a file, soname, ABI or
     rpm C{I{provision}} manually; all other types are only automatically
-    discovered.  Provisions that begin with C{file} are files, those that
-    start with C{soname:} are sonames, those that start with C{abi:}
-    are ABIs, and those that start with C{rpm:} are rpm dependencies.
+    discovered.  Provisions that begin with C{file:} are other paths by which
+    the file can be required, those that start with C{soname:} are sonames,
+    those that start with C{abi:} are ABIs, and those that start with
+    C{rpm:} are rpm dependencies.
     Other prefixes are reserved.
+
+    A C{file:} provision names a path that reaches the file through a
+    directory symbolic link of another package.  Where C{/bin} is a link to
+    C{usr/bin}, C{/usr/bin/sh} can provide C{/bin/sh}.  Conary does not check
+    that the link exists.  The path must be absolute.
 
     An C{rpm:} provision lets a trove built from source satisfy the C{rpm:}
     requirements of rpm capsules.  Use the name as Conary stores it, not as
@@ -2691,6 +2697,11 @@ class Provides(_dependency):
 
     Demonstrates using C{r.Provides} to specify the file provision
     C{/usr/share/dict/words}, so that other files can now require that file.
+
+    C{r.Provides('file: /bin/sh', '%(bindir)s/sh')}
+
+    Demonstrates providing C{/bin/sh} from C{/usr/bin/sh}, which provides its
+    own path as well because it is in a binary directory.
 
     C{r.Provides('soname: libperl.so', '%(libdir)s/perl5/.*/CORE/libperl.so')}
 
@@ -3395,8 +3406,23 @@ class Provides(_dependency):
             self._addDepToMap(path, pkg.providesMap, deps.PerlDependencies, dep)
 
     def _markProvides(self, path, fullpath, provision, pkgFiles, macros, m):
-        if provision.startswith("file"):
-            # can't actually specify what to provide, just that it provides...
+        if provision.startswith("file:"):
+            target = provision[5:].strip()
+            if not target.startswith('/'):
+                self.error('Provides %s for file %s: "file:" needs an'
+                           ' absolute path', provision, path)
+                return
+            target = os.path.normpath(target)
+            if target == path:
+                self._markProvides(path, fullpath, "file", pkgFiles, macros, m)
+                return
+            dep = deps.Dependency(target)
+            for pkg, _ in pkgFiles:
+                self._addDepToMap(path, pkg.providesMap,
+                                  deps.FileDependencies, dep)
+
+        elif provision == "file":
+            # the file provides its own path
             for _, f in pkgFiles:
                 f.flags.isPathDependencyTarget(True)
 
@@ -3440,7 +3466,7 @@ class Provides(_dependency):
                                     basedir=basedir)
         else:
             self.error('Provides %s for file %s does not start with one of'
-                       ' "file", "abi:", "soname:", or "rpm:"',
+                       ' "file", "file:", "abi:", "soname:", or "rpm:"',
                        provision, path)
 
 

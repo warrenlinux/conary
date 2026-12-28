@@ -4769,6 +4769,75 @@ class TestRpmProvides(PackageRecipe):
         self._assertProvidesRejected(
             'rpmlib: foo', 'rpmlib:foo', 'java: foo', 'trove: foo')
 
+    _fileProvidesRecipe = """
+class TestFileProvides(PackageRecipe):
+    name = 'foo'
+    version = '1'
+    clearBuildReqs()
+    def setup(r):
+        r.Create('%%(bindir)s/bash', contents='x', mode=0o755)
+        r.Symlink('bash', '%%(bindir)s/sh')
+        r.Create('%%(bindir)s/script', contents='x', mode=0o755)
+        r.Requires('file: /bin/sh', '%%(bindir)s/script')
+        r.Create('/opt/data')
+        %s
+"""
+
+    def _fileProvides(self, *lines):
+        trv = self.build(self._fileProvidesRecipe % '\n        '.join(lines),
+                         "TestFileProvides", returnTrove=':runtime')
+        files = dict((x[1], x[4]) for x in
+            self.openRepository().iterFilesInTrove('foo:runtime',
+                trv.getVersion(), trv.getFlavor(), withFiles=True))
+        def paths(depSet):
+            return set(str(x) for x in
+                       depSet.iterDepsByClass(deps.FileDependencies))
+        return paths(trv.getProvides()), paths(trv.getRequires()), files, paths
+
+    def testFileProvidesNamedPath(self):
+        provides, requires, files, paths = self._fileProvides(
+            "r.Provides('file: /bin//sh', '%(bindir)s/sh')")
+        self.assertEqual(provides, set(['/usr/bin/bash', '/usr/bin/sh',
+                                        '/usr/bin/script', '/bin/sh']))
+        # a requirement in the same component is met by it
+        self.assertEqual(requires, set())
+        self.assertEqual(paths(files['/usr/bin/sh'].provides()),
+                         set(['/bin/sh']))
+        self.assertEqual(paths(files['/usr/bin/bash'].provides()), set())
+
+    def testFileProvidesNamedPathIsNeeded(self):
+        provides, requires, files, paths = self._fileProvides('')
+        self.assertNotIn('/bin/sh', provides)
+        self.assertEqual(requires, set(['/bin/sh']))
+
+    def testFileProvidesOwnPath(self):
+        # both spellings of a file's own path, and another path only
+        for line, expected, target in (
+                ("r.Provides('file', '/opt/data')", '/opt/data', True),
+                ("r.Provides('file: /opt/data', '/opt/data')",
+                 '/opt/data', True),
+                ("r.Provides('file: /srv/data', '/opt/data')",
+                 '/srv/data', False)):
+            provides, requires, files, paths = self._fileProvides(line)
+            self.assertEqual(
+                set(x for x in provides if x.endswith('/data')),
+                set([expected]))
+            self.assertEqual(
+                bool(files['/opt/data'].flags.isPathDependencyTarget()),
+                target)
+            self.resetRepository()
+            self.resetWork()
+
+    def testFileProvidesExceptDeps(self):
+        provides, requires, files, paths = self._fileProvides(
+            "r.Provides('file: /bin/sh', '%(bindir)s/sh')",
+            "r.Provides(exceptDeps='file: /bin/sh')")
+        self.assertNotIn('/bin/sh', provides)
+
+    def testFileProvidesMalformed(self):
+        self._assertProvidesRejected(
+            'file:', 'file: bin/sh', 'file:sh', 'files', 'file /bin/sh')
+
     def testNonShlibDirSonameSymlinkLimits(self):
         # CNY-1108: incorrect library link dependency info
         recipestr = """
