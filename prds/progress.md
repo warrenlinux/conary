@@ -2020,3 +2020,9 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - conary 182c5cd14: Docker Desktop was replaced by Colima (8 CPUs, 12 GiB); run-rmake runs without an AppArmor profile (approved), devenv/test_run.sh passes. The /build volume was made new.
 - Open: parts 3 and 4, their label writes are to be asked for; for json-c the list of extra Fedora packages first.
 - PATTERN: devenv: a fresh /build volume first used by a root container leaves /build/bootstrap owned by root, and commit-group.sh as the normal user fails; chown it to the user
+
+## 2026-12-28 — 23.2 part 3 of 4: libcap, libcap-ng, libseccomp, libeconf, file and elfutils (US-011) — part DONE except json-c, task ACTIVE
+
+- warren 4bd6744: the six are on repo.warrenlinux.org@warren:1 (libseccomp 2.6.1-2: the systemd capsule requires rpm: libseccomp.so.2[64bit], found by the group dry run). Same exported functions as the capsules; libseccomp 5118 tests passed, elfutils 260 passed, 11 skipped. Without pam_cap.so until PAM is built. group-bootstrap fc45_a9c7a650a50e: 214 members, 184 capsules, 29 from source; root checks pass, 25251 differences accepted, 0 unexplained; QEMU and Lima OK troves=215, no failed unit; rerun skips. Seven names left fedora-build-capsules.txt; build roots are down to 89 Fedora packages. 20 breaks caught. Warren suite 2245 passed, 107 skipped. Backup snapshot e20ec71ff7d9.
+- Open: json-c needs cmake, cmake-data, cmake-filesystem, emacs-filesystem, jsoncpp, libuv, rhash and vim-filesystem allowed in its build root (all already on localhost@bootstrap:fc45-devel): decision of the user. Part 4 (openssl): label write to be asked for.
+- PATTERN: packaging: a capsule can require a library by an rpm: name because it loads it with dlopen; dry-run the image group before calling a library done
