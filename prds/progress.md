@@ -2039,3 +2039,10 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - PATTERN: conary: packages that own the same path are installed in one step, and in a step capsules come first; a source package that capsule scripts need must neither own a capsule's path nor require it
 - PATTERN: testing: reproduce an install-order fault as one update in an empty root; installing the package first in a step of its own hides it
 - PATTERN: conary: members with a Use flag change the flavor of the group; ALLOW_FLAVOR_CHANGE=1 for commit-group.sh confirms it once
+
+## 2026-12-29 — 23.4 util-linux, e2fsprogs, shadow-utils, PAM, sudo and openssh from source; login, sudo and setuid checks in the VM (US-013) — DONE
+
+- warren 786c093. pam 1.7.4, util-linux 2.42.4, e2fsprogs 1.47.4, shadow-utils 4.21.1, sudo 1.9.17p2 and openssh 10.7p2 on repo.warrenlinux.org@warren:1; authselect gone; warren-tag-handlers in the image. group-bootstrap fc45_b5defeff753a: 198 members, 145 capsules, 52 from source; root checks pass; QEMU and Lima OK troves=199, no failed unit; rerun skips. 13 login checks pass in the VM; an openssh update keeps host keys and edits. Setuid programs: 14, as listed. SELinux builds not tried. shadow-utils tarball signature not verified. util-linux without systemd-devel by decision of the user 2026-12-29, until systemd is built from source. Unused builds on the label: pam 1.7.4-1 and -2, util-linux 2.42.4-1. Three names left fedora-build-capsules.txt. Warren suite 2520 passed, 107 skipped. Backup ecef3abb16be. Open: group-warren-test must drop warren-tag-handlers before its next build
+- PATTERN: packaging: dry-run the image group with the trial changesets before publishing; names a capsule requires by rpm: show up only there
+- PATTERN: testing: a check that a login is refused needs a control that the same way in works; test a password change as an ordinary user, root skips the quality rules
+- PATTERN: lima: Lima gives its user all subordinate ids that useradd may hand out; empty /etc/subuid and /etc/subgid before useradd in a test
