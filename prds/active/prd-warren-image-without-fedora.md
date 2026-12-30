@@ -1,6 +1,6 @@
 # PRD: Warren from scratch, milestone 5: an image without Fedora packages
 
-Status: draft of 2026-12-30, for review by the user. Nothing here is approved or started. Section 9 lists the decisions that are needed first.
+Status: approved by the user on 2026-12-30 with the decisions in section 9. Each write to a label is still approved separately (FR-7).
 
 ## 1. Introduction
 
@@ -8,15 +8,15 @@ The Warren image of 2026-12-30 (`group-bootstrap=fc45_a327328166ee`) holds 60 pa
 
 The user asked on 2026-12-30 to "look at trying to build as much as possible" from source.
 
-**Not all 97 have to be built.** Most of them are in the image because a Fedora package was compiled with an option that we would not use, or because RPM needs them. The proposal is to build 28 and to drop 69. Appendix A names each one.
+**Not all 97 have to be built.** Most of them are in the image because a Fedora package was compiled with an option that we would not use, or because RPM needs them. 28 are built and 69 are dropped. Appendix A names each one.
 
 | Group | Source packages | What happens |
 |---|---|---|
 | Needed by the system | 28 | built from source |
 | Needed by nothing today | 6 | dropped, nothing is built |
-| RPM and what only RPM needs | 30 | dropped when the last capsule is gone |
+| RPM and what only RPM needs | 29 | dropped when the last capsule is gone |
 | SELinux libraries and tools, and what only they need | 8 | leave this image; they come from source in the SELinux milestone |
-| Options of systemd, cryptsetup and dracut | 6 | option off |
+| Options and alternatives of systemd, cryptsetup and dracut | 7 | option off, or `dbus-daemon` instead |
 | Extras of Fedora's cloud-init | 13 | not required by our cloud-init |
 | Other options and bundled parts | 6 | option off |
 
@@ -126,7 +126,8 @@ The order is the build order. A story ends with an image that boots, unless it s
 ### US-010: Image without RPM
 **Acceptance criteria:**
 - [ ] `group-bootstrap` has no member from `localhost@bootstrap:`, and is committed on `repo.warrenlinux.org@warren:1`.
-- [ ] The image has no `rpm` program, no RPM database and none of the 30 packages of the RPM group.
+- [ ] The image has no `rpm` program, no RPM database and none of the 29 packages of the RPM group.
+- [ ] curl is on `:1`, built with our openssl and zlib and none of Fedora's other libraries. It replaces Fedora's curl when RPM leaves, because RPM's libraries need the options of Fedora's build. It verifies TLS with our `ca-certificates`.
 - [ ] `install-root.sh` passes with a manifest of 0 RPMs. The check "no Fedora package that Warren builds" is replaced by "no RPM database and no capsule".
 - [ ] Inside the booted image, `conary update` and `conary rollback` of a package work.
 
@@ -176,7 +177,7 @@ Fedora's packages of the kernel, dbus-broker, dracut, rpds-py and rpm-sequoia us
 - rpm-sequoia and libkcapi leave with their groups.
 - rpds-py is needed only by the schema check of cloud-init.
 - The Rust parts of the kernel and dracut, and the BPF programs of systemd that need clang, are options.
-- **dbus-broker 37 requires Rust.** The alternative is `dbus-daemon` of the D-Bus project, written in C, from the source package `dbus` that is on the list already. The recommendation is `dbus-daemon`. The count is then 27.
+- **dbus-broker 37 requires Rust.** Warren uses `dbus-daemon` of the D-Bus project instead. It is written in C and comes from the source package `dbus`, which is on the list already.
 
 ### 6.3 Known risks
 
@@ -199,28 +200,25 @@ Fedora's packages of the kernel, dbus-broker, dracut, rpds-py and rpm-sequoia us
 
 The first Warren toolchain was compiled with Fedora's compiler, and the build container is a Fedora system. At the end the image holds no Fedora file, but its history begins with Fedora.
 
-## 9. Decisions needed
+## 9. Decisions of the user (2026-12-30)
 
-1. **Scope.** On 2026-12-26 the user decided to keep the image's list of packages. This plan changes that decision.
-   - A. Build 28 and drop 69 (recommended).
-   - B. Build all 97. This needs Rust, and several times the work.
-   - C. Build 28, and add chosen packages back later as separate packages that a user can install.
-2. **curl.** Only RPM needs it, so it leaves with RPM. It is a common tool. A small build with openssl alone needs none of the other libraries. Keep it as a 29th package, or not?
-3. **D-Bus.** `dbus-daemon` (recommended, no Rust) or dbus-broker?
-4. **Kernel.** Fedora 45's version and configuration, reduced to what the virtual machines need (recommended), or a long-term version from kernel.org?
-5. **Manual pages.** systemd, dracut and D-Bus make theirs with DocBook tools that we do not have. Leave the pages out for now (recommended), or build the tools?
+1. **Scope.** 28 packages are built and 69 are dropped. This changes the decision of 2026-12-26 to keep the image's list of packages.
+2. **curl.** Kept, as a small build of our own.
+3. **D-Bus.** `dbus-daemon`, because dbus-broker needs Rust.
+4. **Kernel.** Fedora 45's version, with its configuration reduced to what the virtual machines need.
+5. **Manual pages.** Those of systemd, dracut and D-Bus are left out for now. They need DocBook tools that we do not have.
 
 ## Appendix A: the 97 source packages
 
-**Built from source (28).** cloud-init, cracklib, dbus, dbus-broker (or not, see 6.2), dracut, kbd, kernel, libidn2, libpwquality, libtasn1, libunistring, libyaml, mpdecimal, p11-kit, PyYAML, python-charset-normalizer, python-configobj, python-idna, python-jinja2, python-jsonpatch, python-jsonpointer, python-markupsafe, python-oauthlib, python-pycryptodomex, python-requests, python-urllib3, python3.15, systemd.
+**Built from source (28).** cloud-init, cracklib, curl, dbus, dracut, kbd, kernel, libidn2, libpwquality, libtasn1, libunistring, libyaml, mpdecimal, p11-kit, PyYAML, python-charset-normalizer, python-configobj, python-idna, python-jinja2, python-jsonpatch, python-jsonpointer, python-markupsafe, python-oauthlib, python-pycryptodomex, python-requests, python-urllib3, python3.15, systemd.
 
 **Needed by nothing today (6).** fips-provider, fuse3, gnulib-l10n, libnsl2, libtirpc (only libnsl2 needs it), pkgconf. Our own packages replaced the ones that needed them.
 
-**RPM and what only RPM needs (30).** brotli, curl, cyrus-sasl, fsverity-utils, gnupg2, gnutls, ima-evm-utils, krb5, libarchive, libassuan, libcbor, libevent, libfido2, libgcrypt, libgpg-error, libksba, libpsl, libssh, libtool (its library libltdl), libverto, lua, nettle, nghttp2, nghttp3, ngtcp2, npth, openldap, publicsuffix-list, rpm, rust-rpm-sequoia.
+**RPM and what only RPM needs (29).** brotli, cyrus-sasl, fsverity-utils, gnupg2, gnutls, ima-evm-utils, krb5, libarchive, libassuan, libcbor, libevent, libfido2, libgcrypt, libgpg-error, libksba, libpsl, libssh, libtool (its library libltdl), libverto, lua, nettle, nghttp2, nghttp3, ngtcp2, npth, openldap, publicsuffix-list, rpm, rust-rpm-sequoia.
 
 **SELinux and what only it needs (8).** audit, checkpolicy, libselinux, libsemanage, libsepol, policycoreutils, python-distro, setools.
 
-**Options of systemd and dracut (6).** cryptsetup, libbpf, libkcapi, libusb1, lvm2, tpm2-tss.
+**Options and alternatives of systemd and dracut (7).** cryptsetup, dbus-broker, libbpf, libkcapi, libusb1, lvm2, tpm2-tss.
 
 **Extras of Fedora's cloud-init (13).** dhcpcd, inih, libbsd, libmd, libretls, netcat, python-attrs, python-jsonschema, python-jsonschema-specifications, python-referencing, python-rpds-py, userspace-rcu, xfsprogs.
 

@@ -206,3 +206,35 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
 | 27.1 | ca-certificates records mode 0555 for /etc/pki/ca-trust/extracted/pem/directory-hash (now 0755; trust extract changes it to 0555): new build on :1, the entry for that directory removed from ACCEPTED in warren root_checks.py, install-root.sh check 3 passes without it, update-ca-trust still runs a second time as root and as an ordinary user |  | TODO | harmless until then; found in 23.5; label write needs the user's approval; also US-002 of prds/research/prd-warren-image-without-fedora.md |
+
+## Phase 28: Fedora-free image: survey and corrections
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 28.1 | Survey and trial builds of the 28 packages: core-packages.toml, dropped-packages.txt with a test, Rust/LLVM evidence, what each switched-off option removes; nothing is committed to a label (US-001) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | ACTIVE | Started 2026-12-30; needs: 23.6; approved 2026-12-30 |
+| 28.2 | Corrections and the six packages that nothing needs leave the image; group-warren-test corrected (US-002) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 28.1; the user reads the survey first; ca-certificates part is 27.1; label writes need approval |
+
+## Phase 29: Fedora-free image: Python and small libraries
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 29.1 | mpdecimal, Python 3.15 and pycryptodomex from source; Conary passes on our Python (US-003) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 28.2; label writes need approval |
+| 29.2 | libyaml and the Python modules of cloud-init from source (US-004) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.1; label writes need approval |
+| 29.3 | libtasn1, p11-kit, libunistring, libidn2 from source (US-005) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 28.2; label writes need approval |
+
+## Phase 30: Fedora-free image: systemd, cloud-init, kernel
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 30.1 | dbus-daemon and systemd from source; util-linux and procps-ng rebuilt with systemd (US-006) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.1; label writes need approval |
+| 30.2 | cloud-init from source (US-007) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.2, 30.1; label writes need approval |
+| 30.3 | Kernel with a reduced configuration, dracut and kbd from source (US-008) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 30.1; label writes need approval |
+
+## Phase 31: Fedora-free image: RPM leaves
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 31.1 | Build roots without a Fedora package; RPM optional in Conary (US-009) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.3, 30.1; label writes need approval |
+| 31.2 | Image without RPM; curl of our own (US-010) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 26.1, 30.2, 30.3, 31.1; label writes need approval |
+| 31.3 | gcc, glibc and binutils rebuilt without Fedora packages (US-011) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 31.1; label writes need approval |
+| 31.4 | Final proof, README counts, backup (US-012) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 31.2, 31.3 |
