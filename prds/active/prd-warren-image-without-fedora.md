@@ -20,7 +20,7 @@ The user asked on 2026-12-30 to "look at trying to build as much as possible" fr
 | Extras of Fedora's cloud-init | 13 | not required by our cloud-init |
 | Other options and bundled parts | 6 | option off |
 
-The split is worked out from the requirements in the RPM headers and has not been tried. US-001 tests it before anything is published.
+The split was worked out from the requirements in the RPM headers and tried in US-001 on 2026-12-30: an image with the 28 trial builds and no Fedora RPM boots in QEMU and Lima, and the 15 login checks pass.
 
 ### Why RPM can go
 
@@ -97,11 +97,14 @@ The order is the build order. A story ends with an image that boots, unless it s
 - [ ] util-linux and procps-ng are built again with systemd support. systemd is built with our util-linux first, so there is no cycle.
 - [ ] `systemctl list-unit-files --state=enabled` in the image gives the same list as before, or each difference is explained.
 - [ ] The update from the previous image to this one is tried on a running system with `live-updates.sh`: the bus and ssh stay up, and a rollback works.
+- [ ] `dbus-daemon-launch-helper` is not built, so no setuid program is added.
+- [ ] The libraries that systemd loads at run time (`.note.dlopen`) are requirements of the package, because Conary's ELF requirements do not see them.
 - [ ] The 15 login checks and `systemctl --failed` are clean.
 
 ### US-007: cloud-init
 **Acceptance criteria:**
 - [ ] cloud-init is on `:1` with `distro: warren`, or keeps `distro: fedora` with the reason in the recipe.
+- [ ] The units of its four stages start through a helper of our own instead of `nc`, which is dropped with netcat. Each unit fails when its stage fails, and when the main process ends early. (Found in US-001: without `nc` every stage ends with success and does nothing.)
 - [ ] The Fedora templates for chrony and ntp are not in the image.
 - [ ] Lima's user is created, its key works, and the host name is set, in the VM.
 - [ ] A malformed cloud-config is reported in the log. (Without the module jsonschema, cloud-init does not check a configuration against its schema. The survey says what is reported instead.)
