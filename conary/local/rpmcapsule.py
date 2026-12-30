@@ -233,12 +233,12 @@ class RpmCapsuleOperation(SingleCapsuleOperation):
         pwd.getpwall()
 
         ts = rpm.TransactionSet(self.root, rpm._RPMVSF_NOSIGNATURES)
-        if os.path.realpath(self.root) != '/':
-            # rpm 6 verifies package signatures against the keyring of the
-            # transaction's root, which is empty for a new root and fails
-            # every signed package with NOKEY.  Keep verification on and take
-            # the keys from the host's rpmdb.
-            ts.setKeyring(rpm.TransactionSet('/').getKeyring())
+        # rpm 6 verifies package signatures against the keyring of the
+        # transaction, and a set made with _RPMVSF_NOSIGNATURES does not load
+        # one, so every signed package fails with NOKEY.  The rpmdb of a new
+        # root has no keys either.  Keep verification on and take the keys
+        # from the host's rpmdb, also when the host is what is updated.
+        ts.setKeyring(rpm.TransactionSet('/').getKeyring())
 
         installNvras = set()
         removeNvras = set([(trv.troveInfo.capsule.rpm.name(),

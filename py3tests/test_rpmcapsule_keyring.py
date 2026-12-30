@@ -60,16 +60,26 @@ def test_target_transaction_uses_the_host_keyring(tmp_path, monkeypatch):
     assert not ts.vfyLevelSet
 
 
-def test_install_into_the_host_root_keeps_its_own_keyring(monkeypatch):
+def test_install_into_the_host_root_loads_the_host_keyring(monkeypatch):
+    # a system updating itself (or rolling back): a set made with vsflags has
+    # no keyring of its own, one made without them has the host's
     monkeypatch.setattr(rpmcapsule.util, 'mkdirChain', lambda *a: None)
-    sets = {}
+    sets = []
 
-    def factory(root, *a):
-        sets.setdefault(root, KeyringSet(root, 'host-keyring'))
-        return sets[root]
+    def factory(root, *flags):
+        sets.append(KeyringSet(root, None if flags else 'host-keyring'))
+        return sets[-1]
     monkeypatch.setattr(rpm, 'TransactionSet', factory)
     _op('/').doApply({})
-    assert sets['/'].keyring is None
+    assert sets[0].root == '/'
+    assert sets[0].keyring == 'host-keyring'
+    assert not sets[0].vfyLevelSet
+
+
+def test_a_set_with_vsflags_has_no_keyring():
+    """What the code above works around; rpm itself is asked."""
+    assert rpm.TransactionSet('/', rpm._RPMVSF_NOSIGNATURES).getKeyring() is None
+    assert rpm.TransactionSet('/').getKeyring() is not None
 
 
 class MacroSet(KeyringSet):
