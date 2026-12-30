@@ -2083,3 +2083,16 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 ## 2026-12-30 — 27.1 ca-certificates records mode 0555 for /etc/pki/ca-trust/extracted/pem/directory-hash (now 0755; trust extract changes it to 0555): new build on :1, the entry for that directory removed from ACCEPTED in warren root_checks.py, install-root.sh check 3 passes without it, update-ca-trust still runs a second time as root and as an ordinary user — DONE
 
 - warren db87a8a. ca-certificates 2026.2.94-2-1 on :1 records 0555 for directory-hash; the entry left ACCEPTED in root_checks.py and check 3 passes. update-ca-trust run again by root and an ordinary user, and by an ordinary user on the empty directory: same files, mode 0555
+
+## 29.1 Python from source (2026-12-31)
+- Published: mpdecimal 4.0.1-1-1, python3 3.15.3-1-1, python3-pycryptodomex 3.24.2-1-1 on repo.warrenlinux.org@warren:1; conary 2.5.9_gitb0b9e6d89d48 and group-bootstrap=fc45_d7f03098512d (181 members: 117 capsules, 63 ours, conary) on localhost@bootstrap:fc45.
+- Conary fix b0b9e6d89: a transaction on / had no keyring, so every signed capsule failed with NOKEY, also in a rollback. The user approved Fedora's public key in the image's RPM database (install-root.sh, fedora-45-key.asc).
+- Conary's suite on our Python equals the baseline of 2026-12-23 (2 known failures) plus 19 newer tests; py3tests 2,809 pass; Warren suite 2,653 pass.
+- For 32.1: Python 3.15.3 bundles pip 26.3, the plan names 26.1.2; `python3 -m venv` has no pip until then.
+- group-warren-test=test_c601016acdce still holds the old group; a new version needs approval. The conary on :tools does not have the keyring fix.
+PATTERN: testing - under Colima root sees /src as owned by root, so `stat -c %u /src` gives 0; use uid 501 to drop privileges. A python3 laid over the devenv one needs `setcap cap_sys_chroot=ep`.
+PATTERN: rpm - TransactionSet(root, _RPMVSF_NOSIGNATURES).getKeyring() is None; set the keyring explicitly.
+
+## 2026-12-31 — 29.1 mpdecimal, Python 3.15 and pycryptodomex from source; Conary passes on our Python (US-003) — DONE
+
+- Python 3.15.3, mpdecimal and pycryptodomex from source; group fc45_d7f03098512d

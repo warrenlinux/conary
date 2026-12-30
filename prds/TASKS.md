@@ -209,7 +209,7 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
-| 29.1 | mpdecimal, Python 3.15 and pycryptodomex from source; Conary passes on our Python (US-003) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 28.2; label writes need approval |
+| 29.1 | mpdecimal, Python 3.15 and pycryptodomex from source; Conary passes on our Python (US-003) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-31) | Python 3.15.3, mpdecimal and pycryptodomex from source; group fc45_d7f03098512d |
 | 29.2 | libyaml and the Python modules of cloud-init from source (US-004) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.1; label writes need approval |
 | 29.3 | libtasn1, p11-kit, libunistring, libidn2 from source (US-005) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 28.2; label writes need approval |
 
