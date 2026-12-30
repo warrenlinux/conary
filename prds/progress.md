@@ -2046,3 +2046,11 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - PATTERN: packaging: dry-run the image group with the trial changesets before publishing; names a capsule requires by rpm: show up only there
 - PATTERN: testing: a check that a login is refused needs a control that the same way in works; test a password change as an ordinary user, root skips the quality rules
 - PATTERN: lima: Lima gives its user all subordinate ids that useradd may hand out; empty /etc/subuid and /etc/subgid before useradd in a test
+
+## 23.5 trial (2026-12-30), nothing published
+- All seven base-file packages, plus changed bash and pam, built as trials. A root installed from empty with them in place of 13 Fedora capsules (17 s, 247 troves), and its image boots in QEMU and Lima with the 13 login checks.
+- Order: warren-release, setup, filesystem, then bash (bash:binsh requires filesystem:runtime). Build roots during and after the changeover were simulated and install.
+- PATTERN: a package that owns a directory a capsule also owns lands in the capsule's install step, where capsules go first. filesystem must share no path with a capsule.
+- Conary fix: no var/lock/rpm in the root.
+- tests/fixtures/rmake-installing-final.log needs a real log after publishing; until then the tests that use it fail.
+- Open: rMake deadlock on an error text over 64 KiB (worker/chroot/cook.py); no clock synchronisation in the image.
