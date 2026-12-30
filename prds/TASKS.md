@@ -201,18 +201,9 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 |---|------|-----|--------|-------|
 | 26.1 | cracklib with a word list and libpwquality from source in place of the two Fedora packages; pam_pwquality back in system-auth and password-auth; login check: an ordinary user can set a good password and is refused a common one |  | TODO | needs: 23.5; user decision 2026-12-30; label writes and the word list size are shown to the user first |
 
-## Phase 27: Small corrections
+## Phase 27: Small corrections — 1 task completed 2026-12-30 (see [TASKS-archive.md](TASKS-archive.md))
 
-| # | Task | PRD | Status | Notes |
-|---|------|-----|--------|-------|
-| 27.1 | ca-certificates records mode 0555 for /etc/pki/ca-trust/extracted/pem/directory-hash (now 0755; trust extract changes it to 0555): new build on :1, the entry for that directory removed from ACCEPTED in warren root_checks.py, install-root.sh check 3 passes without it, update-ca-trust still runs a second time as root and as an ordinary user |  | TODO | harmless until then; found in 23.5; label write needs the user's approval; also US-002 of prds/research/prd-warren-image-without-fedora.md |
-
-## Phase 28: Fedora-free image: survey and corrections
-
-| # | Task | PRD | Status | Notes |
-|---|------|-----|--------|-------|
-| 28.1 | Survey and trial builds of the 28 packages: core-packages.toml, dropped-packages.txt with a test, Rust/LLVM evidence, what each switched-off option removes; nothing is committed to a label (US-001) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-30) | warren acc6e86. 28 packages and 11 new build tools in core-packages.toml, 69 in dropped-packages.txt with a test. Each built once with the listed tools; no Rust, no LLVM. Trial image without any Fedora RPM: 1124 ELF files resolve, Conary and cloud-init load, QEMU and Lima OK troves=195, no failed unit, 15 login checks, no Fedora in the boot log. Found: cloud-init's units need nc, replaced by a 20 line helper. curl 8.24.0 instead of 8.21.0. Warren suite 2603 passed, 107 skipped. Nothing committed to a label. Not tried: upstream's test suites, installing the 28 as packages. Open: the user reads the table of removed options in docs/build-notes.md before 28.2 |
-| 28.2 | Corrections and the six packages that nothing needs leave the image; group-warren-test corrected (US-002) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | ACTIVE | Started 2026-12-30; needs: 28.1; the user reads the survey first; ca-certificates part is 27.1; label writes need approval |
+## Phase 28: Fedora-free image: survey and corrections — 2 tasks completed 2026-12-30 (see [TASKS-archive.md](TASKS-archive.md))
 
 ## Phase 29: Fedora-free image: Python and small libraries
 

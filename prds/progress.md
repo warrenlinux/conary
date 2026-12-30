@@ -2073,3 +2073,13 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - PATTERN: survey: a dropped package is proved by booting without it; RPM headers and link checks did not show that cloud-init's units need nc
 - PATTERN: systemd: a pipeline in ExecStart hides a missing program; look for command not found in the boot log, not only for failed units
 - PATTERN: systemd: 262 loads its libraries at run time; .note.dlopen names them, ELF requirements do not
+
+## 2026-12-30 — 28.2 Corrections and the six packages that nothing needs leave the image; group-warren-test corrected (US-002) — DONE
+
+- warren db87a8a. fips-provider, fuse3, gnulib-l10n, libnsl2, libtirpc and pkgconf (nine RPMs) left group-bootstrap through a new line '- -' in image-sources.txt. group-bootstrap fc45_ef7e696ee1e1: 185 members, 124 capsules, 60 from source; root checks pass, QEMU and Lima OK troves=186, no failed unit, 15 login checks. group-warren-test test_c601016acdce holds only group-bootstrap and warren-test-service: 188 troves, 10 service checks, live-updates.sh passes. Warren suite 2617 passed, 107 skipped. 91 Fedora source packages left
+- PATTERN: testing: a check that wants an exact list of a shared state file fails when other packages use it; check that ours are in it
+- PATTERN: image: a trial root installed component by component counts more troves; set EXPECTED for boot-vm.sh
+
+## 2026-12-30 — 27.1 ca-certificates records mode 0555 for /etc/pki/ca-trust/extracted/pem/directory-hash (now 0755; trust extract changes it to 0555): new build on :1, the entry for that directory removed from ACCEPTED in warren root_checks.py, install-root.sh check 3 passes without it, update-ca-trust still runs a second time as root and as an ordinary user — DONE
+
+- warren db87a8a. ca-certificates 2026.2.94-2-1 on :1 records 0555 for directory-hash; the entry left ACCEPTED in root_checks.py and check 3 passes. update-ca-trust run again by root and an ordinary user, and by an ordinary user on the empty directory: same files, mode 0555
