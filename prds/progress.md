@@ -2054,3 +2054,9 @@ The user chose to fix it and rebuild all: gcc with --enable-standard-branch-prot
 - Conary fix: no var/lock/rpm in the root.
 - tests/fixtures/rmake-installing-final.log needs a real log after publishing; until then the tests that use it fail.
 - Open: rMake deadlock on an error text over 64 KiB (worker/chroot/cook.py); no clock synchronisation in the image.
+
+## 2026-12-30 — 23.5 Warren base files in place of the Fedora identity, presets, setup and filesystem packages (US-014) — DONE
+
+- warren 3396a7f, rmake 4b1c9b5. Seven base-file packages, bash 5.3-6, pam 1.7.4-4, chrony 4.9-2 and conary 2.5.9_git6240053a2305 published; systemd-resolved 262.2 added as a Fedora capsule (user decision 2026-12-30) so that names resolve and the clock is set. group-bootstrap fc45_a327328166ee: 194 members, 133 capsules, 60 from source. Root checks pass; QEMU and Lima OK troves=195, 15 login checks pass, pool.ntp.org found, clock synchronised. rMake no longer hangs on an error over 64 KiB. Warren suite 2579 passed, 107 skipped. Open: ca-certificates should record mode 0555 for directory-hash at its next build; the kernel log names Fedora's keys until the kernel is built from source; tzdata signature not verified
+- PATTERN: image: check that the booted image can look up a name; a service that is active can still reach nothing
+- PATTERN: capsules: to add one Fedora rpm without other updates, put it in work/rpms and write the manifest again; the capsule plan must show one full and the rest skip
