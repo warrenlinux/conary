@@ -212,7 +212,7 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
 | 28.1 | Survey and trial builds of the 28 packages: core-packages.toml, dropped-packages.txt with a test, Rust/LLVM evidence, what each switched-off option removes; nothing is committed to a label (US-001) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-30) | warren acc6e86. 28 packages and 11 new build tools in core-packages.toml, 69 in dropped-packages.txt with a test. Each built once with the listed tools; no Rust, no LLVM. Trial image without any Fedora RPM: 1124 ELF files resolve, Conary and cloud-init load, QEMU and Lima OK troves=195, no failed unit, 15 login checks, no Fedora in the boot log. Found: cloud-init's units need nc, replaced by a 20 line helper. curl 8.24.0 instead of 8.21.0. Warren suite 2603 passed, 107 skipped. Nothing committed to a label. Not tried: upstream's test suites, installing the 28 as packages. Open: the user reads the table of removed options in docs/build-notes.md before 28.2 |
-| 28.2 | Corrections and the six packages that nothing needs leave the image; group-warren-test corrected (US-002) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 28.1; the user reads the survey first; ca-certificates part is 27.1; label writes need approval |
+| 28.2 | Corrections and the six packages that nothing needs leave the image; group-warren-test corrected (US-002) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | ACTIVE | Started 2026-12-30; needs: 28.1; the user reads the survey first; ca-certificates part is 27.1; label writes need approval |
 
 ## Phase 29: Fedora-free image: Python and small libraries
 
@@ -238,3 +238,20 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 | 31.2 | Image without RPM; curl of our own (US-010) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 26.1, 30.2, 30.3, 31.1; label writes need approval |
 | 31.3 | gcc, glibc and binutils rebuilt without Fedora packages (US-011) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 31.1; label writes need approval |
 | 31.4 | Final proof, README counts, backup (US-012) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 31.2, 31.3 |
+
+## Phase 32: Fedora-free image: packages the user keeps
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 32.1 | nghttp2, dhcpcd and python-pip from source; dhcpcd in the image with its service disabled, pip on the label only (US-013) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.1; do it before 30.2 (dhcpcd) and 31.2 (nghttp2 for curl); label writes need approval; a test on a real cloud server needs approval |
+| 32.2 | kernel-full with Fedora's drivers, and the firmware files as a package of their own; the image keeps the small kernel (US-014) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 30.3; label writes need approval; real ARM hardware for a test is missing |
+
+## Phase 33: Follow-up: options left out of the Fedora-free image
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 33.1 | Encrypted disks and TPM keys: cryptsetup, lvm2, tpm2-tss, libusb1, the kernel options, systemd built again; boot test with an encrypted disk |  | TODO | needs: 31.4; plan first; user decision 2026-12-30: later |
+| 33.2 | gpg: gnupg2 and its libraries |  | TODO | needs: 31.4; plan first |
+| 33.3 | XFS tools (xfsprogs, inih, userspace-rcu, kernel option) and nc (netcat, libretls, libbsd, libmd), on the label and outside the image |  | TODO | needs: 31.4; plan first |
+| 33.4 | HTTP/3, sftp and Kerberos in curl: nghttp3, ngtcp2, libssh, krb5, libverto |  | TODO | needs: 31.4; plan first |
+| 33.5 | Plan for Rust and LLVM from source; then the schema check of cloud-init and the BPF options of systemd |  | TODO | needs: 31.4; a PRD of its own; try first whether a python-jsonschema without Rust is enough |

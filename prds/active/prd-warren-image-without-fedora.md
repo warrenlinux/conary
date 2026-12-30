@@ -8,17 +8,18 @@ The Warren image of 2026-12-30 (`group-bootstrap=fc45_a327328166ee`) holds 60 pa
 
 The user asked on 2026-12-30 to "look at trying to build as much as possible" from source.
 
-**Not all 97 have to be built.** Most of them are in the image because a Fedora package was compiled with an option that we would not use, or because RPM needs them. 28 are built and 69 are dropped. Appendix A names each one.
+**Not all 97 have to be built.** Most of them are in the image because a Fedora package was compiled with an option that we would not use, or because RPM needs them. 31 are built and 66 are dropped. Appendix A names each one.
 
 | Group | Source packages | What happens |
 |---|---|---|
 | Needed by the system | 28 | built from source |
+| Kept by the user after the survey | 3 | built from source: nghttp2, dhcpcd, python-pip |
 | Needed by nothing today | 6 | dropped, nothing is built |
-| RPM and what only RPM needs | 29 | dropped when the last capsule is gone |
+| RPM and what only RPM needs | 28 | dropped when the last capsule is gone |
 | SELinux libraries and tools, and what only they need | 8 | leave this image; they come from source in the SELinux milestone |
 | Options and alternatives of systemd, cryptsetup and dracut | 7 | option off, or `dbus-daemon` instead |
-| Extras of Fedora's cloud-init | 13 | not required by our cloud-init |
-| Other options and bundled parts | 6 | option off |
+| Extras of Fedora's cloud-init | 12 | not required by our cloud-init |
+| Other options and bundled parts | 5 | option off |
 
 The split was worked out from the requirements in the RPM headers and tried in US-001 on 2026-12-30: an image with the 28 trial builds and no Fedora RPM boots in QEMU and Lima, and the 15 login checks pass.
 
@@ -76,6 +77,7 @@ The order is the build order. A story ends with an image that boots, unless it s
 - [ ] Upstream's test suite runs during the build. Every test that is left out is on a list with a reason.
 - [ ] pycryptodomex uses its own copy of libtomcrypt. libtomcrypt and libtommath are not in the image.
 - [ ] Conary, cooked against our Python, passes `check-conary.sh`, and the results of its test suite are those of the recorded baseline.
+- [ ] Python looks for the wheel of pip in `/usr/share/python-wheels` (US-013).
 - [ ] The Python capsules that remain (cloud-init and its modules, RPM's module) import with our Python.
 
 ### US-004: Python modules
@@ -129,8 +131,8 @@ The order is the build order. A story ends with an image that boots, unless it s
 ### US-010: Image without RPM
 **Acceptance criteria:**
 - [ ] `group-bootstrap` has no member from `localhost@bootstrap:`, and is committed on `repo.warrenlinux.org@warren:1`.
-- [ ] The image has no `rpm` program, no RPM database and none of the 29 packages of the RPM group.
-- [ ] curl is on `:1`, built with our openssl and zlib and none of Fedora's other libraries. It replaces Fedora's curl when RPM leaves, because RPM's libraries need the options of Fedora's build. It verifies TLS with our `ca-certificates`.
+- [ ] The image has no `rpm` program, no RPM database and none of the 28 packages of the RPM group.
+- [ ] curl is on `:1`, built with our openssl, zlib and nghttp2 and none of Fedora's other libraries. A request with HTTP/2 works. It replaces Fedora's curl when RPM leaves, because RPM's libraries need the options of Fedora's build. It verifies TLS with our `ca-certificates`.
 - [ ] `install-root.sh` passes with a manifest of 0 RPMs. The check "no Fedora package that Warren builds" is replaced by "no RPM database and no capsule".
 - [ ] Inside the booted image, `conary update` and `conary rollback` of a package work.
 
@@ -144,6 +146,26 @@ The order is the build order. A story ends with an image that boots, unless it s
 - [ ] From an empty root the group installs and boots in QEMU and Lima. The login checks pass, a host name is looked up and the clock is synchronised.
 - [ ] The README has the new counts, and "Most of the image is still Fedora's binaries" is gone.
 - [ ] A backup is made and its time is recorded.
+
+### US-013: HTTP/2, DHCP client and pip
+**Description:** As a user, I want HTTP/2 in curl, an image that can start on a cloud, and pip in virtual environments. nghttp2 is needed by US-010, dhcpcd by US-007, and pip needs the Python of US-003.
+
+**Acceptance criteria:**
+- [ ] nghttp2 is on `:1`, with its library only and upstream's tests.
+- [ ] dhcpcd is on `:1` and in the image. Its service is disabled, its user comes from `sysusers.d`, and systemd-networkd still runs the network after boot.
+- [ ] cloud-init gets an address with dhcpcd in a VM on a network with a DHCP server. A start on a real cloud server is a separate test, which the user approves because it costs money.
+- [ ] python-pip is on `:1` and not in the image. After `conary update python-pip`, `python3 -m venv` makes an environment with a working pip. Without the package, the error names what is missing.
+- [ ] No Windows program of the source archive is in the package.
+
+### US-014: Kernel with all drivers
+**Description:** As a user with a real ARM machine, I want a kernel with the drivers that the small one leaves out.
+
+**Acceptance criteria:**
+- [ ] `kernel-full` is on `:1`, from the source and recipe settings of the kernel of US-008 with Fedora's configuration. The options that need Rust, BTF or a tool we do not have are off, each with a comment.
+- [ ] Build time, disk space and package size are recorded.
+- [ ] The two kernels can be installed side by side, and the boot menu starts either. The image keeps the small one.
+- [ ] The firmware files are a package of their own, with the licence of each file. They are vendor files and are not built from source; the build notes say so.
+- [ ] It boots in QEMU. A test on real hardware waits for a machine and is recorded as open until then.
 
 ## 4. Functional requirements
 
@@ -160,8 +182,9 @@ The order is the build order. A story ends with an image that boots, unless it s
 ## 5. Non-goals
 
 - SELinux libraries, tools and policy. They have a milestone of their own.
-- Disk encryption, LVM, TPM and XFS in the image.
-- x86_64, an installer, a desktop, and hardware other than the virtual machines used now.
+- Disk encryption, LVM, TPM and XFS in the image. They are follow-up work, as are `gpg`, `nc`, and HTTP/3, sftp and Kerberos in curl.
+- RPM. Conary replaces it.
+- x86_64, an installer, a desktop, and tests on hardware other than the virtual machines used now.
 - An update policy for security fixes. It is needed before anyone else uses Warren, most of all for the kernel, OpenSSL and Python.
 - Signing and the public server. They are phase 24 of the current plan and can run beside this one.
 
@@ -186,7 +209,7 @@ Fedora's packages of the kernel, dbus-broker, dracut, rpds-py and rpm-sequoia us
 
 | Risk | What we do |
 |---|---|
-| A package of the 69 is needed after all | US-001 installs an image without them before anything is published |
+| A package that is dropped is needed after all | US-001 installs an image without them before anything is published |
 | A faulty systemd or PAM module locks us out of the image | The previous image is kept, and console login through QEMU is checked first |
 | Conary cannot repair a system whose Python is broken | An update of Python is tried in a clone of the image first, with a rollback |
 | The kernel build is too large for the build machine (8 CPUs, 12 GiB) | US-001 measures time and disk space with the chosen configuration |
@@ -205,24 +228,27 @@ The first Warren toolchain was compiled with Fedora's compiler, and the build co
 
 ## 9. Decisions of the user (2026-12-30)
 
-1. **Scope.** 28 packages are built and 69 are dropped. This changes the decision of 2026-12-26 to keep the image's list of packages.
+1. **Scope.** 28 packages are built and 69 are dropped (31 and 66 since decision 6). This changes the decision of 2026-12-26 to keep the image's list of packages.
 2. **curl.** Kept, as a small build of our own.
 3. **D-Bus.** `dbus-daemon`, because dbus-broker needs Rust.
 4. **Kernel.** Fedora 45's version, with its configuration reduced to what the virtual machines need.
 5. **Manual pages.** Those of systemd, dracut and D-Bus are left out for now. They need DocBook tools that we do not have.
+6. **After the survey.** nghttp2, dhcpcd and python-pip are built as well, and a second kernel package has all drivers. RPM is left out. The other losses in the survey's table are accepted for this milestone; the ones to bring back later are listed in section 5 and in `prds/TASKS.md`.
 
 ## Appendix A: the 97 source packages
 
 **Built from source (28).** cloud-init, cracklib, curl, dbus, dracut, kbd, kernel, libidn2, libpwquality, libtasn1, libunistring, libyaml, mpdecimal, p11-kit, PyYAML, python-charset-normalizer, python-configobj, python-idna, python-jinja2, python-jsonpatch, python-jsonpointer, python-markupsafe, python-oauthlib, python-pycryptodomex, python-requests, python-urllib3, python3.15, systemd.
 
+**Kept by the user after the survey (3).** dhcpcd, nghttp2, python-pip.
+
 **Needed by nothing today (6).** fips-provider, fuse3, gnulib-l10n, libnsl2, libtirpc (only libnsl2 needs it), pkgconf. Our own packages replaced the ones that needed them.
 
-**RPM and what only RPM needs (29).** brotli, cyrus-sasl, fsverity-utils, gnupg2, gnutls, ima-evm-utils, krb5, libarchive, libassuan, libcbor, libevent, libfido2, libgcrypt, libgpg-error, libksba, libpsl, libssh, libtool (its library libltdl), libverto, lua, nettle, nghttp2, nghttp3, ngtcp2, npth, openldap, publicsuffix-list, rpm, rust-rpm-sequoia.
+**RPM and what only RPM needs (28).** brotli, cyrus-sasl, fsverity-utils, gnupg2, gnutls, ima-evm-utils, krb5, libarchive, libassuan, libcbor, libevent, libfido2, libgcrypt, libgpg-error, libksba, libpsl, libssh, libtool (its library libltdl), libverto, lua, nettle, nghttp3, ngtcp2, npth, openldap, publicsuffix-list, rpm, rust-rpm-sequoia.
 
 **SELinux and what only it needs (8).** audit, checkpolicy, libselinux, libsemanage, libsepol, policycoreutils, python-distro, setools.
 
 **Options and alternatives of systemd and dracut (7).** cryptsetup, dbus-broker, libbpf, libkcapi, libusb1, lvm2, tpm2-tss.
 
-**Extras of Fedora's cloud-init (13).** dhcpcd, inih, libbsd, libmd, libretls, netcat, python-attrs, python-jsonschema, python-jsonschema-specifications, python-referencing, python-rpds-py, userspace-rcu, xfsprogs.
+**Extras of Fedora's cloud-init (12).** inih, libbsd, libmd, libretls, netcat, python-attrs, python-jsonschema, python-jsonschema-specifications, python-referencing, python-rpds-py, userspace-rcu, xfsprogs.
 
-**Other options and bundled parts (6).** libtomcrypt and libtommath (pycryptodomex has its own copy), libxkbcommon, libxml2 and xkeyboard-config (an option of kbd), python-pip (Python can be built without it).
+**Other options and bundled parts (5).** libtomcrypt and libtommath (pycryptodomex has its own copy), libxkbcommon, libxml2 and xkeyboard-config (an option of kbd).
