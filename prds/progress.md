@@ -2101,3 +2101,13 @@ PATTERN: rpm - TransactionSet(root, _RPMVSF_NOSIGNATURES).getKeyring() is None; 
 
 - warren f1dd6c1. libtasn1 4.21.0, libunistring 1.1, libidn2 2.3.8 and p11-kit 0.26.6 on :1; five names left fedora-build-capsules.txt, chrony and p11-kit rebuilt without them. group-bootstrap fc45_0e67c43020a5: 180 members, 112 capsules, 67 from source; root checks pass, QEMU and Lima OK troves=181, no failed unit, 15 login checks. Warren suite 2690 passed, 107 skipped; test_repo_sh.py::test_password_never_in_argv_or_output failed once in an earlier full run, cause not found (303 runs under load and a second full run pass)
 - PATTERN: rmake: a trial root holds whole packages and hides a missing component; run DRY_RUN_ONLY for every package, not only the first ones, before asking to publish
+
+## 2026-12-31 — 29.2 libyaml and the Python modules of cloud-init from source (US-004) — DONE
+
+- warren a69ddce. 12 packages on :1 and 9 build tools on :1-devel. group-bootstrap fc45_08dd37646430: 180 members, 100 capsules, 79 from source; root checks pass, QEMU and Lima OK troves=181, 15 login checks. Warren suite 2,879 passed. Test results and exceptions are in warren docs/build-notes.md.
+- The first publishing run stopped at Cython's dry run: make:runtime was missing. Nothing broken was published; the run was resumed after the fix.
+- PATTERN: rmake: give each trial root only what the recipe names; a common root with the union of all requirements hides a missing one (second time, after asn1Parser)
+
+## 2026-12-31 — 29.2 libyaml and the Python modules of cloud-init from source (US-004) — DONE
+
+- warren a69ddce, group fc45_08dd37646430, 100 capsules, 79 from source

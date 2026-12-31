@@ -356,3 +356,11 @@ message (from 2.7 review).
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
 | 27.1 | ca-certificates records mode 0555 for /etc/pki/ca-trust/extracted/pem/directory-hash (now 0755; trust extract changes it to 0555): new build on :1, the entry for that directory removed from ACCEPTED in warren root_checks.py, install-root.sh check 3 passes without it, update-ca-trust still runs a second time as root and as an ordinary user |  | DONE (2026-12-30) | warren db87a8a. ca-certificates 2026.2.94-2-1 on :1 records 0555 for directory-hash; the entry left ACCEPTED in root_checks.py and check 3 passes. update-ca-trust run again by root and an ordinary user, and by an ordinary user on the empty directory: same files, mode 0555 |
+
+## Phase 29: Fedora-free image: Python and small libraries
+
+| # | Task | PRD | Status | Notes |
+|---|------|-----|--------|-------|
+| 29.1 | mpdecimal, Python 3.15 and pycryptodomex from source; Conary passes on our Python (US-003) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-31) | Python 3.15.3, mpdecimal and pycryptodomex from source; group fc45_d7f03098512d |
+| 29.2 | libyaml and the Python modules of cloud-init from source (US-004) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-31) | warren a69ddce, group fc45_08dd37646430, 100 capsules, 79 from source |
+| 29.3 | libtasn1, p11-kit, libunistring, libidn2 from source (US-005) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-31) | warren f1dd6c1. libtasn1 4.21.0, libunistring 1.1, libidn2 2.3.8 and p11-kit 0.26.6 on :1; five names left fedora-build-capsules.txt, chrony and p11-kit rebuilt without them. group-bootstrap fc45_0e67c43020a5: 180 members, 112 capsules, 67 from source; root checks pass, QEMU and Lima OK troves=181, no failed unit, 15 login checks. Warren suite 2690 passed, 107 skipped; test_repo_sh.py::test_password_never_in_argv_or_output failed once in an earlier full run, cause not found (303 runs under load and a second full run pass) |
