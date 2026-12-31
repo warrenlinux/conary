@@ -2111,3 +2111,16 @@ PATTERN: rpm - TransactionSet(root, _RPMVSF_NOSIGNATURES).getKeyring() is None; 
 ## 2026-12-31 — 29.2 libyaml and the Python modules of cloud-init from source (US-004) — DONE
 
 - warren a69ddce, group fc45_08dd37646430, 100 capsules, 79 from source
+
+## 2026-12-31 — 30.1 systemd and D-Bus from source; util-linux and procps-ng with systemd (US-006) — details
+
+- warren 2e1fb96. systemd 262.2, dbus 1.16.6, util-linux, procps-ng, warren-release and warren-tag-handlers 1.0-2 on :1 (the last also on :1-test), python3-pyelftools on :1-devel. group-bootstrap fc45_edf024ddb8b2: 167 members, 85 capsules, 81 from source; root checks pass, QEMU and Lima OK troves=168, no failed unit, 15 login checks, live-updates.sh passes. Warren suite 2,916 passed.
+- Differs from the criterion: the development files are components of systemd on :1, a Conary package has one label.
+- The first update of a running system from Fedora's systemd fails without --no-scripts; the steps are in warren docs/build-notes.md. Its rollback was tried in a copy of the root, not on a running system. Updates between our own builds, with rollback and reboot, work.
+- The first published install had the cloud-init units off: Fedora's systemd had applied their presets. install-root.sh does it now.
+- PATTERN: testing: do not repair a trial root by hand (preset-all) before comparing it; that hid a fault which only the clean install showed
+- PATTERN: conary: an update that replaces capsules by our packages runs the capsules' removal scripts; for a package with services try it on a running VM, --no-scripts skips the scripts and also our tag handlers
+
+## 2026-12-31 — 30.1 dbus-daemon and systemd from source; util-linux and procps-ng rebuilt with systemd (US-006) — DONE
+
+- warren 2e1fb96, group fc45_edf024ddb8b2, 85 capsules, 81 from source; boots, login and live update checks pass

@@ -211,7 +211,7 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
-| 30.1 | dbus-daemon and systemd from source; util-linux and procps-ng rebuilt with systemd (US-006) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.1; label writes need approval |
+| 30.1 | dbus-daemon and systemd from source; util-linux and procps-ng rebuilt with systemd (US-006) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-31) | warren 2e1fb96, group fc45_edf024ddb8b2, 85 capsules, 81 from source; boots, login and live update checks pass |
 | 30.2 | cloud-init from source (US-007) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.2, 30.1; label writes need approval |
 | 30.3 | Kernel with a reduced configuration, dracut and kbd from source (US-008) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 30.1; label writes need approval |
 
