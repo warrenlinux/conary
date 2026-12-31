@@ -2096,3 +2096,8 @@ PATTERN: rpm - TransactionSet(root, _RPMVSF_NOSIGNATURES).getKeyring() is None; 
 ## 2026-12-31 — 29.1 mpdecimal, Python 3.15 and pycryptodomex from source; Conary passes on our Python (US-003) — DONE
 
 - Python 3.15.3, mpdecimal and pycryptodomex from source; group fc45_d7f03098512d
+
+## 2026-12-31 — 29.3 libtasn1, p11-kit, libunistring, libidn2 from source (US-005) — DONE
+
+- warren f1dd6c1. libtasn1 4.21.0, libunistring 1.1, libidn2 2.3.8 and p11-kit 0.26.6 on :1; five names left fedora-build-capsules.txt, chrony and p11-kit rebuilt without them. group-bootstrap fc45_0e67c43020a5: 180 members, 112 capsules, 67 from source; root checks pass, QEMU and Lima OK troves=181, no failed unit, 15 login checks. Warren suite 2690 passed, 107 skipped; test_repo_sh.py::test_password_never_in_argv_or_output failed once in an earlier full run, cause not found (303 runs under load and a second full run pass)
+- PATTERN: rmake: a trial root holds whole packages and hides a missing component; run DRY_RUN_ONLY for every package, not only the first ones, before asking to publish
