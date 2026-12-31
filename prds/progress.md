@@ -2124,3 +2124,15 @@ PATTERN: rpm - TransactionSet(root, _RPMVSF_NOSIGNATURES).getKeyring() is None; 
 ## 2026-12-31 — 30.1 dbus-daemon and systemd from source; util-linux and procps-ng rebuilt with systemd (US-006) — DONE
 
 - warren 2e1fb96, group fc45_edf024ddb8b2, 85 capsules, 81 from source; boots, login and live update checks pass
+
+## 2026-12-31 — 32.1 nghttp2, dhcpcd and python-pip from source (US-013) — details
+
+- warren eea4ab2. nghttp2 1.72.0, dhcpcd 10.5.3 and python-pip 26.3.1 on :1; upstream's newest, because they have the fixes that Fedora has as patches. group-bootstrap fc45_d748285c4832: 167 members, 83 capsules, 83 from source; root checks pass, QEMU and Lima OK troves=168, no failed unit, 15 login checks, live-updates.sh passes. Warren suite 2,954 passed.
+- cloud-init got its address with dhcpcd in a VM that imitates a Hetzner server (QEMU: SMBIOS maker, guestfwd at 169.254.169.254). A real cloud server has not been tried; it costs money and needs approval.
+- pip refuses to install outside of a virtual environment (EXTERNALLY-MANAGED). Upstream's tests of pip do not run (not in the archive, need the network); check-pip.py runs instead.
+- The rollback from our dhcpcd and nghttp2 to Fedora's was tried in a copy of the root, not on a running system.
+- PATTERN: testing: a cloud can be imitated with QEMU alone: -smbios type=1,manufacturer=..., -netdev user,net=169.254.0.0/16,guestfwd=tcp:169.254.169.254:80-cmd:SCRIPT
+
+## 2026-12-31 — 32.1 nghttp2, dhcpcd and python-pip from source; dhcpcd in the image with its service disabled, pip on the label only (US-013) — DONE
+
+- warren eea4ab2, group fc45_d748285c4832, 83 capsules, 83 from source; an imitated Hetzner start with dhcpcd works, a real cloud server is not tried

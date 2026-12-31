@@ -228,7 +228,7 @@ container (Docker, source bind-mounted), work lands on the `main` branch (named 
 
 | # | Task | PRD | Status | Notes |
 |---|------|-----|--------|-------|
-| 32.1 | nghttp2, dhcpcd and python-pip from source; dhcpcd in the image with its service disabled, pip on the label only (US-013) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 29.1; do it before 30.2 (dhcpcd) and 31.2 (nghttp2 for curl); label writes need approval; a test on a real cloud server needs approval |
+| 32.1 | nghttp2, dhcpcd and python-pip from source; dhcpcd in the image with its service disabled, pip on the label only (US-013) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | DONE (2026-12-31) | warren eea4ab2, group fc45_d748285c4832, 83 capsules, 83 from source; an imitated Hetzner start with dhcpcd works, a real cloud server is not tried |
 | 32.2 | kernel-full with Fedora's drivers, and the firmware files as a package of their own; the image keeps the small kernel (US-014) | [prd-warren-image-without-fedora.md](active/prd-warren-image-without-fedora.md) | TODO | needs: 30.3; label writes need approval; real ARM hardware for a test is missing |
 
 ## Phase 33: Follow-up: options left out of the Fedora-free image
